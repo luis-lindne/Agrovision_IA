@@ -289,7 +289,8 @@ body::before {
 }
 
 .mini-grid,
-.capture-grid {
+.capture-grid,
+.weather-grid {
     margin-top: 18px;
     display: grid;
     gap: 14px;
@@ -297,6 +298,10 @@ body::before {
 
 .mini-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.weather-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .capture-grid {
@@ -562,6 +567,7 @@ body::before {
 
     .hero-metrics,
     .mini-grid,
+    .weather-grid,
     .capture-grid,
     .event-grid {
         grid-template-columns: 1fr;

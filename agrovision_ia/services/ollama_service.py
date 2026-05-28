@@ -105,15 +105,14 @@ def ask_ollama(message: str, history: list[Message]) -> tuple[str, list[dict[str
             data = response.json()
             return data.get("message", {}).get("content", ""), messages
     except requests.Timeout as exc:
+        print(f"Timeout ao consultar Ollama em {settings.ollama_url}: {exc}")
         raise RuntimeError(
-            f"O Ollama demorou mais que {settings.ollama_timeout}s para responder. "
-            f"Modelo configurado: {settings.ollama_model}. "
-            "Para aula e maquinas mais fracas, prefira `llama3.2:1b`."
+            "O agente local demorou para responder e esta temporariamente indisponivel."
         ) from exc
     except requests.RequestException as exc:
+        print(f"Falha ao consultar Ollama em {settings.ollama_url}: {exc}")
         raise RuntimeError(
-            f"Falha ao consultar o Ollama em {settings.ollama_url}. "
-            "Verifique se o servico esta ativo com `ollama serve`."
+            "O agente local esta indisponivel no momento. Tente novamente em instantes."
         ) from exc
 
 
@@ -171,12 +170,13 @@ def stream_ollama(message: str, history: list[Message]) -> Iterable[str]:
     except requests.Timeout:
         yield json.dumps({
             "type": "error",
-            "error": f"O Ollama demorou mais que {settings.ollama_timeout}s para responder.",
+            "error": "O agente local demorou para responder e esta temporariamente indisponivel.",
         }) + "\n"
     except requests.RequestException as exc:
+        print(f"Falha ao consultar Ollama em {settings.ollama_url}: {exc}")
         yield json.dumps({
             "type": "error",
-            "error": f"Falha ao consultar o Ollama: {exc}",
+            "error": "O agente local esta indisponivel no momento. Tente novamente em instantes.",
         }) + "\n"
 
 

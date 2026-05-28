@@ -28,6 +28,7 @@ from services.ollama_service import (
     stream_ollama,
     warmup_ollama,
 )
+from services.scraping_service import get_weather_context
 from services.schemas import ChatRequest
 
 # =========================
@@ -235,6 +236,7 @@ def dashboard(request: Request):
     latest_event = events[0] if events else None
     camera_snapshot = _camera_snapshot()
     ollama_status = get_ollama_status()
+    weather_context = get_weather_context()
 
     return templates.TemplateResponse(
         "index.html",
@@ -247,6 +249,7 @@ def dashboard(request: Request):
             "camera_online": camera_snapshot["online"],
             "camera_status": camera_snapshot,
             "ollama_status": ollama_status,
+            "weather_context": weather_context,
             "agent_profile": AGENT_PROFILE,
         },
     )
@@ -259,6 +262,7 @@ def health():
         "service": "AgroVision AI",
         "camera": _camera_snapshot(),
         "ollama": get_ollama_status(),
+        "weather": get_weather_context(),
         "chat_requests_in_flight": has_active_chat_requests(),
     }
 
@@ -302,17 +306,15 @@ def ollama_status():
     return JSONResponse(content=get_ollama_status())
 
 
+@app.get("/api/external/weather")
+def external_weather():
+    return JSONResponse(content=get_weather_context())
+
+
 @app.post("/api/chat")
 def chat(payload: ChatRequest):
-    message = payload.message.strip()
-    if not message:
-        return JSONResponse(
-            content={"message": "Informe uma pergunta para o agente."},
-            status_code=400,
-        )
-
     try:
-        answer, _messages = ask_ollama(message, payload.history)
+        answer, _messages = ask_ollama(payload.message, payload.history)
         return JSONResponse(
             content={
                 "answer": answer,
@@ -325,14 +327,7 @@ def chat(payload: ChatRequest):
 
 @app.post("/api/chat/stream")
 def chat_stream(payload: ChatRequest):
-    message = payload.message.strip()
-    if not message:
-        return JSONResponse(
-            content={"message": "Informe uma pergunta para o agente."},
-            status_code=400,
-        )
-
     return StreamingResponse(
-        stream_ollama(message, payload.history),
+        stream_ollama(payload.message, payload.history),
         media_type="application/x-ndjson",
     )

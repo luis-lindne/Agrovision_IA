@@ -92,6 +92,34 @@
                     <div class="empty-state">Ainda nao ha eventos registrados no painel.</div>
                     {% endif %}
                 </article>
+
+                <article class="panel section">
+                    <div class="section-head">
+                        <div><p class="section-kicker">External Context</p><h2>Clima publico coletado na web</h2></div>
+                    </div>
+                    {% if weather_context.ok %}
+                    <div class="summary-card">
+                        <span class="summary-label">Local</span>
+                        <strong class="summary-value">{{ weather_context.location.name }}</strong>
+                        <span class="summary-note">
+                            {{ weather_context.current.condition }}
+                            {% if weather_context.cached %} // cache ativo{% endif %}
+                        </span>
+                    </div>
+                    <div class="weather-grid">
+                        <div class="mini-card"><span class="mini-label">Temperatura</span><strong class="mini-value">{{ weather_context.current.temperature_c }} C</strong></div>
+                        <div class="mini-card"><span class="mini-label">Umidade</span><strong class="mini-value">{{ weather_context.current.relative_humidity }}%</strong></div>
+                        <div class="mini-card"><span class="mini-label">Vento</span><strong class="mini-value">{{ weather_context.current.wind_speed_kmh }} km/h</strong></div>
+                        <div class="mini-card"><span class="mini-label">Chuva</span><strong class="mini-value">{{ weather_context.current.precipitation_probability }}%</strong></div>
+                    </div>
+                    <div class="chat-status">{{ weather_context.operational_note }}</div>
+                    {% if weather_context.warning %}
+                    <div class="chat-status is-busy">{{ weather_context.warning }}</div>
+                    {% endif %}
+                    {% else %}
+                    <div class="empty-state">{{ weather_context.error }}</div>
+                    {% endif %}
+                </article>
             </aside>
         </section>
 
